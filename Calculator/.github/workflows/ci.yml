@@ -17,5 +17,5 @@ jobs:
           dotnet-version: 11.0.x
 
       - name: Checks
-        shell: pwsh
-        run: ./factory/checks.ps1
+        shell: bash
+        run: bash factory/checks.sh
