@@ -10,7 +10,7 @@ var config = JsonNode.Parse(File.ReadAllText("factory/config.json"))!;
 
 var commit = Run("git", "rev-parse", "HEAD").Output.Trim();
 var touched = ProtectedFilesTouched();
-var checks = Run("pwsh", "-NoProfile", "-File", Path.GetFullPath("factory/checks.ps1"));
+var checks = Run("bash", Path.GetFullPath("factory/checks.sh"));
 
 var passed = checks.ExitCode == 0 && touched.Length == 0;
 var verdict = passed ? "PASS" : "FAIL";

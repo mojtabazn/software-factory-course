@@ -6,7 +6,7 @@
 
 ## 1. Make the folder
 
-```powershell
+```bash
 mkdir Calculator
 cd Calculator
 git init -b main
@@ -16,7 +16,7 @@ The folder has the name of the product, not of the factory. The factory grows up
 
 ## 2. Make the projects
 
-```powershell
+```bash
 dotnet new sln -n Calculator
 dotnet new classlib -n Calculator.Core -o src/Calculator.Core
 dotnet new blazor -n Calculator.Web -o src/Calculator.Web --interactivity Server --empty
@@ -34,7 +34,7 @@ rm src/Calculator.Core/Class1.cs, tests/Calculator.Tests/UnitTest1.cs
 | File | What it does |
 |------|--------------|
 | `.gitignore` | build output and secrets stay out of Git |
-| `.gitattributes` | the same line endings on Windows and on the GitHub server |
+| `.gitattributes` | the same line endings on Linux and on the GitHub server |
 | `.editorconfig` | the format rules that `dotnet format` checks |
 | `src/Calculator.Core/Calculator.cs` | Add and Subtract |
 | `src/Calculator.Web/Components/Pages/Home.razor` | the page (replace the old one) |
@@ -42,7 +42,7 @@ rm src/Calculator.Core/Class1.cs, tests/Calculator.Tests/UnitTest1.cs
 
 ## 4. Check
 
-```powershell
+```bash
 dotnet test
 dotnet run --project src/Calculator.Web --urls http://localhost:5080
 ```
@@ -51,7 +51,7 @@ Two tests pass. The page adds and subtracts. Stop the app with Ctrl+C.
 
 ## 5. Commit
 
-```powershell
+```bash
 git add -A
 git commit -m "Practice product: a small calculator"
 ```

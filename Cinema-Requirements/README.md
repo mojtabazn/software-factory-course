@@ -15,7 +15,7 @@ Database: **SQLite**, one file, nothing to install.
 
 Finish the factory first (`Steps/00` to `Steps/12`). Then, next to the `SoftwareFactory` folder:
 
-```powershell
+```bash
 mkdir Cinema
 cd Cinema
 git init -b main
@@ -44,18 +44,18 @@ dotnet add tests/Cinema.Web.Tests package bunit
 dotnet new tool-manifest
 dotnet tool install dotnet-ef
 
-rm src/Cinema.Core/Class1.cs, src/Cinema.Data/Class1.cs
+rm src/Cinema.Core/Class1.cs src/Cinema.Data/Class1.cs
 ```
 
 The three `UnitTest1.cs` files stay for now, so `dotnet test` has something to run. The first requirement removes them.
 
 ## 2. Install the factory and the documents
 
-```powershell
-pwsh ../SoftwareFactory/install/install.ps1 .
-copy ../Cinema-Requirements/product/CLAUDE.md CLAUDE.md
+```bash
+bash ../SoftwareFactory/install/install.sh .
+cp ../Cinema-Requirements/product/CLAUDE.md CLAUDE.md
 mkdir docs
-copy ../Cinema-Requirements/product/docs/*.md docs
+cp ../Cinema-Requirements/product/docs/*.md docs/
 ```
 
 Add two lines to `.gitignore`:
@@ -74,9 +74,9 @@ generated_code = true
 
 Check and commit:
 
-```powershell
+```bash
 dotnet format
-pwsh factory/checks.ps1
+bash factory/checks.sh
 git add -A
 git commit -m "Empty cinema with the factory"
 ```
@@ -87,8 +87,8 @@ Then make the GitHub repository, the labels and the lock on `main`, exactly like
 
 From the `Cinema` folder:
 
-```powershell
-pwsh factory/send.ps1 ../Cinema-Requirements/requirements/001-list-movies.md -Start
+```bash
+bash factory/send.sh ../Cinema-Requirements/requirements/001-list-movies.md --start
 claude
 ```
 
@@ -96,7 +96,7 @@ claude
 
 The factory stops when the job is approved. Look at the pull request, then merge it yourself in a second terminal:
 
-```powershell
+```bash
 dotnet run factory/job.cs -- summary
 dotnet run factory/job.cs -- merge <job>
 git pull

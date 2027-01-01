@@ -31,10 +31,10 @@ Work in the `Calculator` folder, because there you have a job to try it on.
 
 ## 3. Store the key
 
-`config.json` holds only the name `DEEPSEEK_API_KEY`. The key itself is never in a file of the repository. Paste it when PowerShell asks:
+`config.json` holds only the name `DEEPSEEK_API_KEY`. The key itself is never in a file of the repository. Store it in your shell profile, or export it for the session:
 
-```powershell
-[Environment]::SetEnvironmentVariable('DEEPSEEK_API_KEY', (Read-Host 'Key' -MaskInput), 'User')
+```bash
+read -rs -p 'Key: ' DEEPSEEK_API_KEY && export DEEPSEEK_API_KEY
 ```
 
 ## 4. Choose
@@ -53,7 +53,7 @@ Back to the default for issue 12: `dotnet run factory/job.cs -- models 12 builde
 
 Take a job that exists, for example `001-divide`:
 
-```powershell
+```bash
 dotnet run factory/job.cs -- model 001-divide builder
 dotnet run factory/job.cs -- models 1 builder=deepseek-v4-pro
 dotnet run factory/job.cs -- model 001-divide builder

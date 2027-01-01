@@ -4,12 +4,12 @@ A live board for the software factory. Blazor Server on .NET 11, no database.
 
 ## Start
 
-```powershell
+```bash
 cd FactoryDashboard
 dotnet run --project src/FactoryDashboard
 ```
 
-It opens http://localhost:5300. It needs `gh`, `claude` and Windows Terminal, and `gh` must use the account of the repository.
+It opens http://localhost:5300. It needs `gh`, `claude` and a Linux terminal (set `FACTORY_TERMINAL`, default `xterm`), and `gh` must use the account of the repository.
 
 Sign in as `Ali` with the password `123`. Both are in `Login` in `src/FactoryDashboard/appsettings.json`.
 
@@ -58,7 +58,7 @@ GitHub has no such signal, so `GitHubIssues` asks every 30 seconds.
 The factory is a tool, and it knows no product. This board works for every folder that has the factory:
 press **Products**, paste the folder, press **Add**. The name comes from the first heading of its `CLAUDE.md`.
 
-The list is in `%LOCALAPPDATA%\FactoryDashboard\products.json`. `Folders` in `src/FactoryDashboard/appsettings.json` counts only for the first start.
+The list is in `~/.local/share/FactoryDashboard/products.json`. `Folders` in `src/FactoryDashboard/appsettings.json` counts only for the first start.
 
 `PermissionMode` is the mode of the Claude window: `auto`, `acceptEdits` or `manual`.
 

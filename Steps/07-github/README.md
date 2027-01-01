@@ -10,10 +10,10 @@
 |------|--------------|
 | `.github/ISSUE_TEMPLATE/requirement.yml` | a form for good requests |
 | `.github/pull_request_template.md` | the text of a pull request |
-| `.github/workflows/ci.yml` | runs the same `checks.ps1` on a clean server |
+| `.github/workflows/ci.yml` | runs the same `checks.sh` on a clean server |
 | `.claude/agents/builder.md` | new version: it now also pushes and opens a draft pull request |
 
-```powershell
+```bash
 git add -A
 git commit -m "GitHub flow"
 ```
@@ -22,14 +22,14 @@ git commit -m "GitHub flow"
 
 First give your GitHub login the right to push workflow files, and let git use the same login:
 
-```powershell
+```bash
 gh auth refresh -h github.com -s workflow
 gh auth setup-git
 ```
 
 The terminal shows a code. Type that code in the browser page that opens. Without this step GitHub refuses the push: "refusing to allow an OAuth App to create or update workflow".
 
-```powershell
+```bash
 gh repo create Calculator --public --source . --push
 gh repo set-default
 ```
@@ -38,7 +38,7 @@ Branch protection on a **private** repository needs a paid GitHub plan. On a pub
 
 ## 3. Make the labels
 
-```powershell
+```bash
 gh label create factory --description "The factory may build this" --color D97757
 gh label create factory:needs-info --description "Waits for the author" --color 6A9BCC
 gh label create factory:needs-human --description "Waits for a human" --color B85042
@@ -50,7 +50,7 @@ Only people with rights on the repository can add a label. So the label is the s
 
 GitHub only lists a check after it has run once. Make a small test first:
 
-```powershell
+```bash
 git switch -c try-ci
 git commit --allow-empty -m "Try CI"
 git push -u origin try-ci
@@ -68,7 +68,7 @@ Why 0 approvals? The factory opens pull requests with your account, and GitHub d
 
 ## 5. Check
 
-```powershell
+```bash
 git switch main
 git commit --allow-empty -m "Direct to main"
 git push
@@ -76,7 +76,7 @@ git push
 
 GitHub refuses it. That is the lock. Clean up:
 
-```powershell
+```bash
 git reset --hard origin/main
 gh pr close try-ci --delete-branch
 ```

@@ -22,7 +22,7 @@ needs-info          +------------------------ needs-human --+
 
 ## 3. Check
 
-```powershell
+```bash
 dotnet run factory/job.cs -- build gate
 dotnet run factory/job.cs -- build merging
 ```
@@ -31,7 +31,7 @@ dotnet run factory/job.cs -- build merging
 
 ## 4. Commit
 
-```powershell
+```bash
 git add -A
 git commit -m "The map of legal moves"
 ```

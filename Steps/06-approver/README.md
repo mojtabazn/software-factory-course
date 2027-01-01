@@ -30,7 +30,7 @@ New session:
 
 This job was practice. From step 11 the factory builds Divide by itself, so we do **not** merge it.
 
-```powershell
+```bash
 git worktree remove --force .worktrees/001-divide
 git branch -D factory/001-divide
 rm -r factory/jobs

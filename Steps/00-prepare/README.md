@@ -7,7 +7,7 @@
 | Tool | Check | Needed for |
 |------|-------|------------|
 | .NET 11 SDK | `dotnet --version` shows 11.x | product and factory scripts |
-| PowerShell 7 | `pwsh --version` shows 7.x | `checks.ps1` |
+| Bash | `bash --version` shows 5.x | `checks.sh` |
 | Git | `git --version` | branches and worktrees |
 | GitHub CLI | `gh auth status` | from step 07 |
 | Claude Code | `claude --version` | from step 03 |

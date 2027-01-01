@@ -18,7 +18,7 @@ Explain:
 
 ## 2. Bring the factory to main
 
-```powershell
+```bash
 git add -A
 git commit -m "The orchestrator"
 git push
@@ -39,7 +39,7 @@ Write an issue on GitHub with the form:
 
 Add the label `factory`. Then:
 
-```powershell
+```bash
 claude
 ```
 
@@ -49,7 +49,7 @@ Watch four places while it runs: the terminal, `factory/jobs/`, the issue, and t
 
 The factory stops when the approver says `APPROVE`. The last step is yours. Look at the pull request, open a second terminal in the same folder and merge, with the name of the job from the summary:
 
-```powershell
+```bash
 dotnet run factory/job.cs -- summary
 dotnet run factory/job.cs -- merge <job>
 ```
