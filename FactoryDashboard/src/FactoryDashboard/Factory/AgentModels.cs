@@ -24,7 +24,7 @@ public sealed class AgentModels(string folder, Shell shell)
 {
     static readonly string[] Line = ["builder", "intake", "spec-writer", "reviewer-code", "reviewer-ux", "reviewer-ui", "reviewer-security", "approver"];
 
-    readonly string _agents = Path.Combine(folder, ".claude", "agents");
+    readonly string _agents = Path.Combine(folder, ".opencode", "agents");
     readonly string _choices = Path.Combine(folder, "factory", "choices");
     readonly string _config = Path.Combine(folder, "factory", "config.json");
 
@@ -66,5 +66,5 @@ public sealed class AgentModels(string folder, Shell shell)
     }
 
     string FromFile(string agent) =>
-        File.ReadLines(Path.Combine(_agents, $"{agent}.md")).FirstOrDefault(line => line.StartsWith("model:"))?["model:".Length..].Trim() ?? "not set";
+        File.ReadLines(Path.Combine(_agents, $"{agent}.md")).FirstOrDefault(line => line.StartsWith("model:"))?["model:".Length..].Trim() ?? "default";
 }

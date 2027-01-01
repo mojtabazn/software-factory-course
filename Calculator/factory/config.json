@@ -8,13 +8,29 @@
     "needs_human": "factory:needs-human"
   },
   "risk": {
-    "low": { "code": "haiku" },
-    "medium": { "code": "sonnet" },
-    "high": { "code": "sonnet" }
+    "low": {
+      "code": "default"
+    },
+    "medium": {
+      "code": "default"
+    },
+    "high": {
+      "code": "default"
+    }
   },
   "surface": {
-    "ui": { "ux": "sonnet", "ui": "haiku" },
-    "security": { "security": "opus" }
+    "ui": {
+      "ux": "default",
+      "ui": "default"
+    },
+    "security": {
+      "security": "default"
+    }
   },
-  "protected": [ "factory/*", ".claude/*", ".github/*", "CLAUDE.md" ]
+  "protected": [
+    "factory/*",
+    ".opencode/*",
+    ".github/*",
+    "AGENTS.md"
+  ]
 }
