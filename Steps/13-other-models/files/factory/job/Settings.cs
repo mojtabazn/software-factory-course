@@ -12,12 +12,5 @@ static class Settings
     public static string NeedsInfoLabel => Text(Config["labels"]!["needs_info"]);
     public static string NeedsHumanLabel => Text(Config["labels"]!["needs_human"]);
 
-    /// <summary>Null for a model that config.json does not know.</summary>
-    public static string? ProviderNameOf(string model) => (string?)Config["models"]?[model];
-
-    public static Provider Provider(string name) => Config["providers"]?[name] is { } provider
-        ? new Provider(Text(provider["url"]), Text(provider["key"]))
-        : throw new Refused($"config.json has no provider '{name}'");
-
     static string Text(JsonNode? node) => node!.GetValue<string>();
 }

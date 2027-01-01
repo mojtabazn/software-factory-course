@@ -11,7 +11,7 @@
 | `.github/ISSUE_TEMPLATE/requirement.yml` | a form for good requests |
 | `.github/pull_request_template.md` | the text of a pull request |
 | `.github/workflows/ci.yml` | runs the same `checks.sh` on a clean server |
-| `.claude/agents/builder.md` | new version: it now also pushes and opens a draft pull request |
+| `.opencode/agents/builder.md` | new version: it now also pushes and opens a draft pull request |
 
 ```bash
 git add -A

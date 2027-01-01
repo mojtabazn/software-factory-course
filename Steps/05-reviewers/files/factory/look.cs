@@ -37,7 +37,7 @@ var contentWidth = await page.EvaluateAsync<int>("document.documentElement.scrol
 Console.WriteLine($"""
     STEPS: {failure ?? "all done"}
     WIDTH: {width}, {(contentWidth > width ? $"content is {contentWidth} wide: TOO WIDE" : "content fits")}
-    MISSING: {(missing.Count == 0 ? "nothing" : $"{string.Join(", ", missing)}. Did you start the app with the command from CLAUDE.md?")}
+    MISSING: {(missing.Count == 0 ? "nothing" : $"{string.Join(", ", missing)}. Did you start the app with the command from AGENTS.md?")}
     PICTURE: {picture}
 
     {await page.Locator("body").AriaSnapshotAsync()}

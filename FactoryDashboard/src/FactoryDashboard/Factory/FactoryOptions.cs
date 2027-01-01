@@ -9,6 +9,4 @@ public sealed class FactoryOptions
     public string ListFile { get; set; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FactoryDashboard", "products.json");
 
-    /// <summary>The permission mode of the Claude Code window that the Run button opens.</summary>
-    public string PermissionMode { get; set; } = "acceptEdits";
 }

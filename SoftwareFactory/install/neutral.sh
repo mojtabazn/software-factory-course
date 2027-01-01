@@ -26,7 +26,7 @@ while IFS= read -r file; do
         echo "$factory/$file:$line_number: $trimmed"
         found=1
     done < <(grep -nF "${grep_args[@]}" "$factory/$file" || true)
-done < <(git -C "$factory" ls-files -- .claude .github factory install)
+done < <(git -C "$factory" ls-files -- .opencode .github factory install opencode.json)
 
 if [ "$found" -eq 1 ]; then
     echo "NOT NEUTRAL"

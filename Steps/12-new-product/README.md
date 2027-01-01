@@ -14,14 +14,14 @@ git pull
 
 mkdir ../SoftwareFactory
 git -C ../SoftwareFactory init -b main
-git archive -o ../factory.tar HEAD .claude .github factory .gitignore .gitattributes .editorconfig
+git archive -o ../factory.tar HEAD .opencode .github factory .gitignore .gitattributes .editorconfig
 tar -xf ../factory.tar -C ../SoftwareFactory
 rm ../factory.tar
 
 cd ../SoftwareFactory
 ```
 
-`git archive` takes only files that Git knows. So the job folders and the build output stay behind, and so do `src`, `tests` and the `CLAUDE.md` of the calculator.
+`git archive` takes only files that Git knows. So the job folders and the build output stay behind, and so do `src`, `tests` and the `AGENTS.md` of the calculator.
 
 The calculator keeps its own copy of the factory and goes on working. That is how it will be for every product.
 
@@ -31,7 +31,7 @@ The calculator keeps its own copy of the factory and goes on working. That is ho
 |------|--------------|
 | `README.md` | what the factory is and how to install it |
 | `install/install.sh` | copies the factory into another repository. It never overwrites a factory that is there |
-| `install/CLAUDE.template.md` | empty form for the rules of the new product |
+| `install/AGENTS.template.md` | empty form for the rules of the new product |
 | `install/neutral.sh` | searches the factory for product words |
 
 ## 3. Commit, then check
@@ -68,7 +68,7 @@ You change these files **in the product**, never in `SoftwareFactory`:
 
 | File | Change |
 |------|--------|
-| `CLAUDE.md` | always |
+| `AGENTS.md` | always |
 | `factory/checks.sh` | when it is not .NET |
 | `.github/workflows/ci.yml` | when it is not .NET |
 | `factory/config.json` | when you want other reviewers or models |

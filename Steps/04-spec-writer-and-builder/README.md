@@ -2,14 +2,14 @@
 
 **Goal:** a wish becomes a contract, and the contract becomes code. We still direct everything by hand.
 
-**The problem:** ask Claude: "Add division." You get something. But what about zero? Decimals? You find out after it is built.
+**The problem:** ask OpenCode: "Add division." You get something. But what about zero? Decimals? You find out after it is built.
 
 ## 1. Write these files (in `files/`)
 
 | File | What it does |
 |------|--------------|
-| `.claude/agents/spec-writer.md` | reads the wish, writes `spec.md` |
-| `.claude/agents/builder.md` | reads `spec.md`, writes tests, code and `build.md` |
+| `.opencode/agents/spec-writer.md` | reads the wish, writes `spec.md` |
+| `.opencode/agents/builder.md` | reads `spec.md`, writes tests, code and `build.md` |
 | `.gitignore` | two new lines: job folders and worktrees stay out of Git |
 
 Explain the parts of an agent file: name, description, tools, model, what it reads, what it writes, and the exact first line. Then the difference: the spec-writer has no `Bash` and no `Edit`. It cannot build, even if it wants to.
@@ -33,7 +33,7 @@ git worktree add -b factory/001-divide .worktrees/001-divide
 
 A **worktree** is a second folder of the same repository on another branch. The builder works there, and your own folder stays clean.
 
-Start a new `claude` session and say:
+Start a new `opencode` session and say:
 
 > Use the spec-writer agent. Job folder: factory/jobs/001-divide
 

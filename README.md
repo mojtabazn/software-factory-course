@@ -1,7 +1,7 @@
 # Software Factory, step by step
 
 We build a software factory from an empty folder: small documents go in, checked and merged pull requests come out.
-Tools: Claude Code, GitHub and .NET 11. The factory knows nothing about the product it builds.
+Tools: OpenCode, GitHub and .NET 11. The factory knows nothing about the product it builds.
 
 | Folder | What it is |
 |--------|------------|
@@ -23,7 +23,7 @@ Tools: Claude Code, GitHub and .NET 11. The factory knows nothing about the prod
 | 00 | nothing yet | all tools answer |
 | 01 | a tiny calculator to practise on | two green tests |
 | 02 | the gate | green, then red |
-| 03 | project rules and permissions | Claude knows the commands |
+| 03 | project rules and permissions | OpenCode knows the commands |
 | 04 | spec-writer and builder | a wish becomes code |
 | 05 | four reviewers | a removed test is found |
 | 06 | the approver | APPROVE or ESCALATE |
@@ -33,6 +33,6 @@ Tools: Claude Code, GitHub and .NET 11. The factory knows nothing about the prod
 | 10 | the keeper of the process | no evidence, no move |
 | 11 | the orchestrator | `/factory run` builds Divide |
 | 12 | the factory in its own folder, and the installer | the factory knows no product |
-| 13 | optional: one agent on another model | DeepSeek works next to Claude |
+| 13 | optional: one agent on another model | DeepSeek works next to your default model |
 
 A path in `files/` is the path in your own folder: `files/factory/gate.cs` becomes `factory/gate.cs`.

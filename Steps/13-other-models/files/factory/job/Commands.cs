@@ -93,8 +93,8 @@ static class Commands
     public static void Model(string id, string agent)
     {
         var model = Models.For(Job.Load(id), agent);
-        Console.WriteLine(Models.ProviderOf(model) is null
-            ? $"spawn {agent} with the model {model}"
+        Console.WriteLine(model == Models.Default
+            ? $"spawn {agent} with the default model"
             : $"run dotnet run factory/agent.cs -- {id} {agent}");
     }
 
@@ -153,9 +153,9 @@ static class Commands
     static void RequireFreeSlot(IEnumerable<Job> jobs) =>
         Require(jobs.Count(job => job.IsRunning) < Settings.Concurrency, "no free slot, finish a running job first");
 
-    /// <summary>Claude Code sets this variable in every command that an agent runs.</summary>
+    /// <summary>OpenCode sets this variable in every command that an agent runs.</summary>
     static void RequireHuman(string does) =>
-        Require(Environment.GetEnvironmentVariable("CLAUDECODE") is null, $"only a human {does}. Stop here and say what waits");
+        Require(Environment.GetEnvironmentVariable("OPENCODE") is null, $"only a human {does}. Stop here and say what waits");
 
     static void Require(bool condition, string message)
     {

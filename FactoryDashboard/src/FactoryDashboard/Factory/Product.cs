@@ -7,7 +7,7 @@ public sealed class Product : IDisposable
 {
     readonly JobWatcher _watcher;
 
-    public Product(string folder, string permissionMode, ILoggerFactory logs)
+    public Product(string folder, ILoggerFactory logs)
     {
         Folder = folder;
         Key = Path.GetFileName(folder);
@@ -16,7 +16,7 @@ public sealed class Product : IDisposable
         var shell = new Shell(folder);
         Jobs = new JobStore(folder);
         Issues = new GitHubIssues(shell, logs.CreateLogger<GitHubIssues>());
-        Actions = new FactoryActions(this, shell, permissionMode);
+        Actions = new FactoryActions(this, shell);
         Models = new AgentModels(folder, shell);
         _watcher = new JobWatcher(folder);
         _watcher.Changed += Issues.FilesChanged;
@@ -50,10 +50,10 @@ public sealed class Product : IDisposable
 
     void Signal() => Changed?.Invoke();
 
-    /// <summary>The first heading of CLAUDE.md is the name of the product.</summary>
+    /// <summary>The first heading of AGENTS.md is the name of the product.</summary>
     static string? TitleOf(string folder)
     {
-        var rules = Path.Combine(folder, "CLAUDE.md");
+        var rules = Path.Combine(folder, "AGENTS.md");
         return File.Exists(rules)
             ? File.ReadLines(rules).FirstOrDefault(line => line.StartsWith("# "))?[2..].Trim()
             : null;

@@ -53,7 +53,7 @@ The three `UnitTest1.cs` files stay for now, so `dotnet test` has something to r
 
 ```bash
 bash ../SoftwareFactory/install/install.sh .
-cp ../Cinema-Requirements/product/CLAUDE.md CLAUDE.md
+cp ../Cinema-Requirements/product/AGENTS.md AGENTS.md
 mkdir docs
 cp ../Cinema-Requirements/product/docs/*.md docs/
 ```
@@ -89,7 +89,7 @@ From the `Cinema` folder:
 
 ```bash
 bash factory/send.sh ../Cinema-Requirements/requirements/001-list-movies.md --start
-claude
+opencode
 ```
 
 > /factory run
@@ -121,7 +121,7 @@ Look at the result, and send the next one.
 | 011 | Plan shows | rules about time | approved, or a question |
 | 012 | Sales overview | adding up | approved, or a question |
 
-The last column is an expectation, not a promise. "You decide" comes from the list "Always ask a human" in `CLAUDE.md`.
+The last column is an expectation, not a promise. "You decide" comes from the list "Always ask a human" in `AGENTS.md`.
 
 ## 4. Test the door
 
@@ -136,4 +136,4 @@ Send the files from `bad-requests/` at any moment after 003. Each one says at th
 
 ## Something is wrong in the result?
 
-Do not repair the code by hand. Ask which text was not clear: the requirement, `CLAUDE.md`, or a document in `docs/`. Repair that text and send a new small requirement. That is how the factory gets better.
+Do not repair the code by hand. Ask which text was not clear: the requirement, `AGENTS.md`, or a document in `docs/`. Repair that text and send a new small requirement. That is how the factory gets better.

@@ -10,24 +10,24 @@ public sealed class AgentModelsTests : IDisposable
     public AgentModelsTests()
     {
         _models = new AgentModels(_folder, new Shell(_folder));
-        Write(".claude/agents/reviewer-code.md", "---\nname: reviewer-code\nmodel: opus\n---\n");
-        Write(".claude/agents/builder.md", "---\nname: builder\nmodel: deepseek-flash\n---\n");
-        Write(".claude/agents/intake.md", "---\nname: intake\nmodel: opus\n---\n");
+        Write(".opencode/agents/reviewer-code.md", "---\nname: reviewer-code\ndescription: x\n---\n");
+        Write(".opencode/agents/builder.md", "---\nname: builder\nmodel: deepseek/deepseek-chat\n---\n");
+        Write(".opencode/agents/intake.md", "---\nname: intake\ndescription: x\n---\n");
     }
 
     [Fact]
     public void The_builder_comes_first_and_each_agent_has_the_model_of_its_file()
     {
         Assert.Equal(["builder", "intake", "reviewer-code"], _models.Agents.Select(agent => agent.Name));
-        Assert.Equal("deepseek-flash", _models.Agents[0].DefaultModel);
+        Assert.Equal("deepseek/deepseek-chat", _models.Agents[0].DefaultModel);
     }
 
     [Fact]
     public void The_table_of_reviewers_goes_before_the_file()
     {
-        Write("factory/config.json", """{ "risk": { "low": { "code": "haiku" }, "medium": { "code": "sonnet" }, "high": { "code": "sonnet" } } }""");
+        Write("factory/config.json", """{ "risk": { "low": { "code": "default" }, "medium": { "code": "default" }, "high": { "code": "default" } } }""");
 
-        Assert.Equal("haiku or sonnet", _models.Agents[2].DefaultModel);
+        Assert.Equal("default", _models.Agents[2].DefaultModel);
     }
 
     [Fact]
@@ -41,9 +41,9 @@ public sealed class AgentModelsTests : IDisposable
     [Fact]
     public void Choices_belong_to_one_request()
     {
-        Write("factory/choices/013.json", """{ "builder": "deepseek-v4-pro" }""");
+        Write("factory/choices/013.json", """{ "builder": "deepseek/deepseek-chat" }""");
 
-        Assert.Equal("deepseek-v4-pro", _models.ChoicesFor(13)["builder"]);
+        Assert.Equal("deepseek/deepseek-chat", _models.ChoicesFor(13)["builder"]);
         Assert.Empty(_models.ChoicesFor(14));
     }
 

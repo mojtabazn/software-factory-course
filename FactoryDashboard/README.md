@@ -9,7 +9,7 @@ cd FactoryDashboard
 dotnet run --project src/FactoryDashboard
 ```
 
-It opens http://localhost:5300. It needs `gh`, `claude` and a Linux terminal (set `FACTORY_TERMINAL`, default `xterm`), and `gh` must use the account of the repository.
+It opens http://localhost:5300. It needs `gh`, `opencode` and a Linux terminal (set `FACTORY_TERMINAL`, default `xterm`), and `gh` must use the account of the repository.
 
 Sign in as `Ali` with the password `123`. Both are in `Login` in `src/FactoryDashboard/appsettings.json`.
 
@@ -35,7 +35,7 @@ Click a title to read every report and see the pictures the agents took.
 | Products | adds the folder of a product that has the factory, or takes one off the list. The folder stays as it is |
 | The round arrow next to the name | reads the jobs and the queue again, right now. The board also does this by itself |
 | New request | one box: say what you want, add files, and it becomes a GitHub issue with the label `factory` |
-| Run | on the next card of the queue only, and only when no other job is open. Opens a terminal with `claude "/factory run only issue #N ..."`, so you see its questions |
+| Run | on the next card of the queue only, and only when no other job is open. Opens a terminal with `opencode run "/factory run only issue #N ..."`, so you see its questions |
 | Choose models | on every card of the queue: one model per agent, for this request only. Saved with `job.cs models` |
 | Continue | opens such a terminal again, for a job that you answered or whose terminal is closed |
 | Send | answers the question on the issue, or gives your decision to `job.cs feedback` |
@@ -56,22 +56,22 @@ GitHub has no such signal, so `GitHubIssues` asks every 30 seconds.
 ## Products
 
 The factory is a tool, and it knows no product. This board works for every folder that has the factory:
-press **Products**, paste the folder, press **Add**. The name comes from the first heading of its `CLAUDE.md`.
+press **Products**, paste the folder, press **Add**. The name comes from the first heading of its `AGENTS.md`.
 
 The list is in `~/.local/share/FactoryDashboard/products.json`. `Folders` in `src/FactoryDashboard/appsettings.json` counts only for the first start.
 
-`PermissionMode` is the mode of the Claude window: `auto`, `acceptEdits` or `manual`.
+The permissions of the OpenCode window come from `opencode.json` in the product folder.
 
 ## Models
 
 The first that says something wins:
 
-1. your choice on the card, saved in `factory/choices/<issue>.json`. By hand: `dotnet run factory/job.cs -- models 13 builder=deepseek-v4-pro`
+1. your choice on the card, saved in `factory/choices/<issue>.json`. By hand: `dotnet run factory/job.cs -- models 13 builder=deepseek/deepseek-chat`
 2. for reviewers: the tables `risk` and `surface` in `factory/config.json`
-3. the line `model:` in `.claude/agents/<agent>.md`
+3. the line `model:` in `.opencode/agents/<agent>.md`
 
-`models` in `factory/config.json` lists the names you can use, and `providers` says where another company answers.
-There is only the name of the environment variable with the key, never the key itself.
+A model is `default` (your OpenCode configuration) or `<provider>/<model>`, for example `deepseek/deepseek-chat`.
+The provider must be configured in OpenCode itself (`opencode auth login`); keys never live in this repository.
 
 ## Files of a request
 

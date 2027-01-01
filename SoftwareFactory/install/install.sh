@@ -13,7 +13,7 @@ if [ ! -e "$product/.git" ]; then
 fi
 
 existing=()
-for part in .claude .github factory; do
+for part in .opencode .github factory opencode.json; do
     if [ -e "$product/$part" ]; then
         existing+=("$part")
     fi
@@ -27,15 +27,15 @@ fi
 while IFS= read -r file; do
     mkdir -p "$product/$(dirname "$file")"
     cp "$factory/$file" "$product/$file"
-done < <(git -C "$factory" ls-files -- .claude .github factory)
+done < <(git -C "$factory" ls-files -- .opencode .github factory opencode.json)
 
-for name in CLAUDE.md .gitignore .gitattributes .editorconfig; do
+for name in AGENTS.md .gitignore .gitattributes .editorconfig; do
     if [ -e "$product/$name" ]; then
         echo "kept    $name"
         continue
     fi
-    if [ "$name" = "CLAUDE.md" ]; then
-        source="$install_dir/CLAUDE.template.md"
+    if [ "$name" = "AGENTS.md" ]; then
+        source="$install_dir/AGENTS.template.md"
     else
         source="$factory/$name"
     fi
@@ -51,4 +51,4 @@ for ignored in '/factory/jobs/' '/.worktrees/'; do
 done
 
 echo "The factory is installed in $product."
-echo "Next: fill in CLAUDE.md, check factory/checks.sh, and commit."
+echo "Next: fill in AGENTS.md, check factory/checks.sh, and commit."
