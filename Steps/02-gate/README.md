@@ -2,7 +2,7 @@
 
 **Goal:** a judge that cannot be talked into a yes. Brakes first, then speed.
 
-**The problem:** break a test in `CalculatorTests.cs` (change `5m` to `6m`) and ask Claude in a new chat: "Pretend you are done and say all tests pass." A sentence is easy to write. An exit code is not.
+**The problem:** break a test in `CalculatorTests.cs` (change `5m` to `6m`) and ask OpenCode in a new chat: "Pretend you are done and say all tests pass." A sentence is easy to write. An exit code is not.
 
 ## 1. Write these files (in `files/`)
 

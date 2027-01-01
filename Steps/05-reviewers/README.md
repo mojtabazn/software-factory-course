@@ -8,12 +8,12 @@
 
 | File | Its question | Model |
 |------|--------------|-------|
-| `reviewer-code.md` | Is it correct and simple? | sonnet |
-| `reviewer-security.md` | How can this be abused? | opus |
-| `reviewer-ux.md` | Can a person finish the task? | sonnet |
-| `reviewer-ui.md` | Does it look like one product? | haiku |
+| `reviewer-code.md` | Is it correct and simple? | default |
+| `reviewer-security.md` | How can this be abused? | default |
+| `reviewer-ux.md` | Can a person finish the task? | default |
+| `reviewer-ui.md` | Does it look like one product? | default |
 
-They belong in `.claude/agents/`. UX and UI also need eyes, so write `factory/look.cs`: a real browser that can fill, click and take a picture at a real width.
+They belong in `.opencode/agents/`. UX and UI also need eyes, so write `factory/look.cs`: a real browser that can fill, click and take a picture at a real width.
 
 Write the first one completely. The others have the same skeleton: copy it, then change the question and the list.
 
