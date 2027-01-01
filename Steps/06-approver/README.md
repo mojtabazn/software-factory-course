@@ -8,12 +8,12 @@
 
 | File | What it does |
 |------|--------------|
-| `.claude/agents/approver.md` | reads the whole job, checks one criterion itself, writes `decision.md` |
+| `.opencode/agents/approver.md` | reads the whole job, checks one criterion itself, writes `decision.md` |
 
 Explain:
 
 - It does not merge. It only writes a word. A script does the rest in step 10.
-- What must go to a human comes from `CLAUDE.md`, so this file fits every product.
+- What must go to a human comes from `AGENTS.md`, so this file fits every product.
 - An escalation needs **one precise question**. "Please check" is not a question.
 
 ## 2. Try it

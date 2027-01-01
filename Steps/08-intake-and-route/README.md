@@ -8,7 +8,7 @@
 
 | File | What it does |
 |------|--------------|
-| `.claude/agents/intake.md` | ACCEPT, NEEDS-INFO or REJECT, plus risk and surface |
+| `.opencode/agents/intake.md` | ACCEPT, NEEDS-INFO or REJECT, plus risk and surface |
 | `factory/config.json` | all settings in one place |
 | `factory/route.cs` | risk and surface in, list of reviewers and models out |
 | `factory/gate.cs` | new version: it also writes the commit number, and fails when a branch touches protected files |

@@ -8,7 +8,7 @@
 
 | File | What it does |
 |------|--------------|
-| `.claude/skills/factory/SKILL.md` | the orchestrator: which agent is next, and which script to ask |
+| `.opencode/skills/factory/SKILL.md` | the orchestrator: which agent is next, and which script to ask |
 
 Explain:
 
@@ -40,7 +40,7 @@ Write an issue on GitHub with the form:
 Add the label `factory`. Then:
 
 ```bash
-claude
+opencode
 ```
 
 > /factory run

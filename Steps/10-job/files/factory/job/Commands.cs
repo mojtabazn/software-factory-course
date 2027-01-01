@@ -132,9 +132,9 @@ static class Commands
     static void RequireFreeSlot(IEnumerable<Job> jobs) =>
         Require(jobs.Count(job => job.IsRunning) < Settings.Concurrency, "no free slot, finish a running job first");
 
-    /// <summary>Claude Code sets this variable in every command that an agent runs.</summary>
+    /// <summary>OpenCode sets this variable in every command that an agent runs.</summary>
     static void RequireHuman() =>
-        Require(Environment.GetEnvironmentVariable("CLAUDECODE") is null, "only a human merges. Stop here and say that the job waits");
+        Require(Environment.GetEnvironmentVariable("OPENCODE") is null, "only a human merges. Stop here and say that the job waits");
 
     static void Require(bool condition, string message)
     {
