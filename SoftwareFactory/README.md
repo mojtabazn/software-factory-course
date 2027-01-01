@@ -13,8 +13,8 @@ Small requirements go in, checked pull requests come out. The factory knows no p
 
 The product is a Git repository in its own folder, next to this one:
 
-```powershell
-pwsh install/install.ps1 ../MyProduct
+```bash
+bash install/install.sh ../MyProduct
 ```
 
 Then fill in `CLAUDE.md` of the product. The factory works there, never here.

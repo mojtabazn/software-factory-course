@@ -4,7 +4,7 @@
 
 ## Commands
 
-- Build, format check and tests: `pwsh factory/checks.ps1`
+- Build, format check and tests: `bash factory/checks.sh`
 - Fix the format: `dotnet format`
 - Run the app: <command, with a fixed port>
 

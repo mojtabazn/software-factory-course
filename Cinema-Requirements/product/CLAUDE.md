@@ -7,7 +7,7 @@ You touch stored data: also `docs/DATA.md`. You touch a page: also `docs/UI.md`.
 
 ## Commands
 
-- Build, format check and tests: `pwsh factory/checks.ps1`
+- Build, format check and tests: `bash factory/checks.sh`
 - Fix the format: `dotnet format`
 - Get the tools once per folder: `dotnet tool restore`
 - New migration: `dotnet ef migrations add <Name> --project src/Cinema.Data --startup-project src/Cinema.Web --output-dir Migrations`

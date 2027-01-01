@@ -4,7 +4,7 @@ A small calculator on one web page. It is the practice product of this course.
 
 ## Commands
 
-- Build, format check and tests: `pwsh factory/checks.ps1`
+- Build, format check and tests: `bash factory/checks.sh`
 - Fix the format: `dotnet format`
 - Run the app: `dotnet run --project src/Calculator.Web --urls http://localhost:5080`
 
