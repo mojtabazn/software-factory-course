@@ -34,13 +34,13 @@ Start a new session, because agents are loaded when a session starts:
 
 Try the eyes yourself. Start the app in one terminal:
 
-```powershell
+```bash
 dotnet run --project .worktrees/001-divide/src/Calculator.Web --urls http://localhost:5080
 ```
 
 And look in another one:
 
-```powershell
+```bash
 dotnet run factory/look.cs -- http://localhost:5080 page.png 390 "fill:First number=10" "fill:Second number=4" "click:Divide" "see:2.5"
 ```
 
@@ -54,7 +54,7 @@ Now break something small: remove the test for zero in the worktree, commit, and
 
 ## 4. Commit
 
-```powershell
+```bash
 git add -A
 git commit -m "Four reviewers"
 ```

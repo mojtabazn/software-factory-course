@@ -28,7 +28,7 @@ Claude Code can still ask permission for a command that is not on the list. Read
 
 ## 3. Commit
 
-```powershell
+```bash
 git add -A
 git commit -m "Project rules"
 ```

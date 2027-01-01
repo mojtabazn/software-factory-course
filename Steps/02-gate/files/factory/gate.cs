@@ -4,9 +4,9 @@
 using System.Diagnostics;
 
 var (folder, report) = (args[0], args[1]);
-var checks = Path.GetFullPath("factory/checks.ps1");
+var checks = Path.GetFullPath("factory/checks.sh");
 
-var start = new ProcessStartInfo("pwsh", ["-NoProfile", "-File", checks])
+var start = new ProcessStartInfo("bash", [checks])
 {
     WorkingDirectory = folder,
     RedirectStandardOutput = true,

@@ -39,7 +39,7 @@ The program compiles when all files are there. `#:include job/*.cs` joins them, 
 
 ## Check
 
-```powershell
+```bash
 dotnet run factory/job.cs
 dotnet run factory/job.cs -- summary
 dotnet run factory/job.cs -- queue
@@ -51,7 +51,7 @@ The usage text, an empty summary, the issues with the label `factory` (none yet)
 
 ## Commit
 
-```powershell
+```bash
 git add -A
 git commit -m "The keeper of the process"
 ```

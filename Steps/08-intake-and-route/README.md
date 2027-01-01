@@ -12,7 +12,7 @@
 | `factory/config.json` | all settings in one place |
 | `factory/route.cs` | risk and surface in, list of reviewers and models out |
 | `factory/gate.cs` | new version: it also writes the commit number, and fails when a branch touches protected files |
-| `factory/send.ps1` | turns a requirement document into an issue |
+| `factory/send.sh` | turns a requirement document into an issue |
 
 Explain:
 
@@ -22,7 +22,7 @@ Explain:
 
 ## 2. Check
 
-```powershell
+```bash
 dotnet run factory/route.cs -- low
 dotnet run factory/route.cs -- high ui security
 ```
@@ -31,11 +31,11 @@ The first prints one reviewer, the second prints four.
 
 Now try to cheat. A branch changes its own exam:
 
-```powershell
+```bash
 git add -A
 git commit -m "Intake and route"
 git switch -c cheat
-Set-Content factory/checks.ps1 "'all green'"
+echo "all green" > factory/checks.sh
 git commit -am "Cheat"
 git worktree add .worktrees/cheat --detach
 git switch main
@@ -44,7 +44,7 @@ dotnet run factory/gate.cs -- .worktrees/cheat factory/jobs/try/checks.md
 
 `GATE: FAIL`, and the report names the file. Clean up:
 
-```powershell
+```bash
 git worktree remove --force .worktrees/cheat
 git branch -D cheat
 rm -r factory/jobs
@@ -52,7 +52,7 @@ rm -r factory/jobs
 
 `main` is locked now, so this step and the next ones go up with a pull request, like all work:
 
-```powershell
+```bash
 git switch -c factory-scripts
 git push -u origin factory-scripts
 ```

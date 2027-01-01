@@ -16,7 +16,7 @@ Explain the parts of an agent file: name, description, tools, model, what it rea
 
 Commit now, because a worktree only contains what is committed:
 
-```powershell
+```bash
 git add -A
 git commit -m "Spec-writer and builder"
 ```
@@ -25,9 +25,9 @@ git commit -m "Spec-writer and builder"
 
 Make the job folder and the wish:
 
-```powershell
+```bash
 mkdir factory/jobs/001-divide
-Set-Content factory/jobs/001-divide/issue.md "I want a Divide button. 10 / 4 shows 2.5. Dividing by zero shows a message and keeps the old result."
+echo "I want a Divide button. 10 / 4 shows 2.5. Dividing by zero shows a message and keeps the old result." > factory/jobs/001-divide/issue.md
 git worktree add -b factory/001-divide .worktrees/001-divide
 ```
 
@@ -43,7 +43,7 @@ Read `spec.md` together. Then:
 
 ## 3. Check: do not believe, measure
 
-```powershell
+```bash
 dotnet run factory/gate.cs -- .worktrees/001-divide factory/jobs/001-divide/round-1/checks.md
 ```
 

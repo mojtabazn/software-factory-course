@@ -20,7 +20,7 @@ Change product files only inside the worktree. Use full paths, and start every s
 
 1. Write a failing test for each criterion that a test can check, and see it fail.
 2. Write the simplest code that makes it pass.
-3. Run `pwsh factory/checks.ps1` in the worktree until it is green.
+3. Run `bash factory/checks.sh` in the worktree until it is green.
 4. Commit everything with a short message that says what the user can do now.
 
 In a later round, repair every finding. You think a finding is wrong? Say why in `build.md`.
