@@ -1,0 +1,17 @@
+@implements IDisposable
+
+<span>@Format(Job.Duration(DateTime.UtcNow))</span>
+
+@code {
+    [Parameter, EditorRequired] public required Job Job { get; set; }
+    Timer? _timer;
+
+    protected override void OnInitialized() =>
+        _timer = new Timer(_ => InvokeAsync(StateHasChanged), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+
+    static string Format(TimeSpan time) => time.TotalHours >= 1
+        ? $"{(int)time.TotalHours} h {time.Minutes} min"
+        : $"{time.Minutes} min {time.Seconds:00} s";
+
+    public void Dispose() => _timer?.Dispose();
+}

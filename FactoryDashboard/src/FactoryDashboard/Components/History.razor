@@ -1,0 +1,147 @@
+@using System.Globalization
+@inject NavigationManager Navigation
+
+<section class="history">
+    <div class="tools">
+        <h2>All requests <span class="count">@_rows.Count()</span></h2>
+        <input type="search" aria-label="Search" placeholder="Search title, author or number"
+               value="@_search" @oninput="Search" />
+        <select aria-label="Status" value="@_status" @onchange="Filter">
+            <option value="">All statuses</option>
+            @foreach (var status in Styles.Keys)
+            {
+                <option value="@status">@status</option>
+            }
+        </select>
+    </div>
+    <div class="scroll">
+        <QuickGrid Items="_rows" Pagination="_pages" ItemKey="row => row.Issue" Theme="factory">
+            <TemplateColumn Title="Issue" SortBy="By(row => row.Issue)" InitialSortDirection="SortDirection.Descending" IsDefaultSortColumn="true">
+                <IssueLink Url="@Product.Issues.RepositoryUrl" Issue="context.Issue" />
+            </TemplateColumn>
+            <TemplateColumn Title="Request" SortBy="By(row => row.Title)" Class="name">
+                @if (context.Job is { } job)
+                {
+                    <button class="title" @onclick="() => Opened.InvokeAsync(job)">@context.Title</button>
+                }
+                else
+                {
+                    @context.Title
+                }
+            </TemplateColumn>
+            <PropertyColumn Title="Created by" Property="row => row.Author" Sortable="true" />
+            <TemplateColumn Title="Created" SortBy="By(row => row.Created)">@Date(context.Created)</TemplateColumn>
+            <TemplateColumn Title="Status" SortBy="By(row => row.Status)">
+                <span class="status @Styles[context.Status]">@context.Status</span>
+            </TemplateColumn>
+            <TemplateColumn Title="Rounds" SortBy="By(row => row.Rounds)">@(context.Rounds > 0 ? context.Rounds.ToString() : None)</TemplateColumn>
+            <TemplateColumn Title="Factory time" SortBy="By(row => row.FactoryTime)">
+                @if (context.Job is { } job)
+                {
+                    <Elapsed Job="job" />
+                }
+                else
+                {
+                    @None
+                }
+            </TemplateColumn>
+            <TemplateColumn Title="Finished" SortBy="By(row => row.Finished)">@Date(context.Finished)</TemplateColumn>
+            @if (Product.Issues.RepositoryUrl is { } url)
+            {
+                <TemplateColumn Title="Pull request" SortBy="By(row => row.PullRequest)">
+                    @if (context.PullRequest is { } pr)
+                    {
+                        <a href="@($"{url}/pull/{pr}")" target="_blank" rel="noopener">#@pr</a>
+                    }
+                    else
+                    {
+                        @None
+                    }
+                </TemplateColumn>
+            }
+        </QuickGrid>
+        @if (!_rows.Any())
+        {
+            <p class="empty">@(Jobs.Count + Queue.Count == 0 ? "Every request that you send stays in this list." : "No request fits this search.")</p>
+        }
+    </div>
+    <div class="pages">
+        <label>Rows per page
+            <select @bind="_pages.ItemsPerPage" @bind:after="ShowFirstPage">
+                @foreach (var size in new[] { 10, 25, 50 })
+                {
+                    <option value="@size">@size</option>
+                }
+            </select>
+        </label>
+        <Paginator State="_pages" />
+    </div>
+</section>
+
+@code {
+    [CascadingParameter] public required Product Product { get; set; }
+    const string None = "–";
+
+    static readonly Dictionary<string, string> Styles = new()
+    {
+        ["Queued"] = "",
+        ["In progress"] = "busy",
+        ["Ready to merge"] = "good",
+        ["Needs you"] = "warn",
+        ["Merged"] = "good",
+        ["Rejected"] = "",
+    };
+
+    readonly PaginationState _pages = new() { ItemsPerPage = 10 };
+    IQueryable<HistoryRow> _rows = Enumerable.Empty<HistoryRow>().AsQueryable();
+    string _search = "";
+    string _status = "";
+
+    [Parameter, EditorRequired] public required IReadOnlyList<Job> Jobs { get; set; }
+    [Parameter, EditorRequired] public required IReadOnlyList<QueuedIssue> Queue { get; set; }
+    [Parameter] public EventCallback<Job> Opened { get; set; }
+
+    protected override void OnParametersSet() => Select();
+
+    void Search(ChangeEventArgs change)
+    {
+        _search = $"{change.Value}";
+        ShowFirstPage();
+    }
+
+    void Filter(ChangeEventArgs change)
+    {
+        _status = $"{change.Value}";
+        ShowFirstPage();
+    }
+
+    /// <summary>QuickGrid keeps the page number in the address, so that is the place to reset it.</summary>
+    void ShowFirstPage()
+    {
+        Select();
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameter("page", (int?)null), replace: true);
+    }
+
+    void Select() => _rows = Queue
+        .Select(issue => new HistoryRow(issue.Number, issue.Title, "Queued", Origin(issue.Number), null))
+        .Concat(Jobs.Select(job => new HistoryRow(job.Issue, job.Title, StatusOf(job), Origin(job.Issue), job)))
+        .Where(row => row.Matches(_search, _status))
+        .ToList()
+        .AsQueryable();
+
+    IssueOrigin? Origin(int issue) => Product.Issues.Origins.GetValueOrDefault(issue);
+
+    string StatusOf(Job job) => job switch
+    {
+        { Stage: "merged" } => "Merged",
+        { Stage: "rejected" } => "Rejected",
+        { Column: Column.NeedsYou } => "Needs you",
+        _ => Product.Jobs.IsApproved(job) ? "Ready to merge" : "In progress",
+    };
+
+    static GridSort<HistoryRow> By<T>(System.Linq.Expressions.Expression<Func<HistoryRow, T>> property) =>
+        GridSort<HistoryRow>.ByAscending(property);
+
+    static string Date(DateTime? utc) =>
+        utc?.ToLocalTime().ToString("d MMM yyyy, HH:mm", CultureInfo.InvariantCulture) ?? None;
+}

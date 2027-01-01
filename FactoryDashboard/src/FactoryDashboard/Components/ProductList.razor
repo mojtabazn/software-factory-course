@@ -1,0 +1,59 @@
+@inject Products Products
+
+<div class="shade" @onclick="Closed"></div>
+<aside role="dialog" aria-label="Products">
+    <div class="head">
+        <h2>Products</h2>
+        <button class="quiet" @onclick="Closed">Close</button>
+    </div>
+    <p class="hint">One factory, many products. Each product has its own folder.</p>
+
+    <ul class="products">
+        @foreach (var product in Products.All)
+        {
+            <li @key="product">
+                <div>
+                    <strong>@product.Name</strong>
+                </div>
+                <button @onclick="() => Added.InvokeAsync(product.Key)">Open</button>
+                <button class="quiet" title="The folder stays as it is" @onclick="() => Remove(product)">Take off the list</button>
+            </li>
+        }
+    </ul>
+
+    <form @onsubmit="Add">
+        <label for="folder">Add a product <span>the folder where the factory is installed</span></label>
+        <input id="folder" @bind="_folder" @bind:event="oninput" placeholder="C:\Work\MyProduct" />
+        @if (_problem is not null)
+        {
+            <p class="problem" role="alert">@_problem</p>
+        }
+        <div class="buttons">
+            <button type="submit" class="primary" disabled="@string.IsNullOrWhiteSpace(_folder)">Add</button>
+        </div>
+    </form>
+</aside>
+
+@code {
+    [Parameter] public EventCallback Closed { get; set; }
+    /// <summary>The key of the product to open.</summary>
+    [Parameter] public EventCallback<string> Added { get; set; }
+
+    [Parameter] public EventCallback Removed { get; set; }
+
+    string _folder = "";
+    string? _problem;
+
+    Task Remove(Product product)
+    {
+        Products.Remove(product);
+        return Removed.InvokeAsync();
+    }
+
+    async Task Add()
+    {
+        _problem = Products.Add(_folder);
+        if (_problem is null)
+            await Added.InvokeAsync(Products.Last!.Key);
+    }
+}

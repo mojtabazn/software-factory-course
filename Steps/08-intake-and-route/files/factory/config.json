@@ -1,0 +1,20 @@
+{
+  "base_branch": "main",
+  "concurrency": 1,
+  "max_rounds": 3,
+  "labels": {
+    "queue": "factory",
+    "needs_info": "factory:needs-info",
+    "needs_human": "factory:needs-human"
+  },
+  "risk": {
+    "low": { "code": "haiku" },
+    "medium": { "code": "sonnet" },
+    "high": { "code": "sonnet" }
+  },
+  "surface": {
+    "ui": { "ux": "sonnet", "ui": "haiku" },
+    "security": { "security": "opus" }
+  },
+  "protected": [ "factory/*", ".claude/*", ".github/*", "CLAUDE.md" ]
+}

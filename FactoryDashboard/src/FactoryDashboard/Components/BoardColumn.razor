@@ -1,0 +1,15 @@
+<section class="column">
+    <h2>@Title <span class="count">@Count</span></h2>
+    @if (Count == 0)
+    {
+        <p class="empty">@Empty</p>
+    }
+    @ChildContent
+</section>
+
+@code {
+    [Parameter, EditorRequired] public required string Title { get; set; }
+    [Parameter, EditorRequired] public required string Empty { get; set; }
+    [Parameter] public int Count { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

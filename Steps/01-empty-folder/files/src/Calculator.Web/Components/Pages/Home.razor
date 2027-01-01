@@ -1,0 +1,24 @@
+@page "/"
+@rendermode InteractiveServer
+
+<PageTitle>Calculator</PageTitle>
+
+<h1>Calculator</h1>
+
+<input type="number" step="any" aria-label="First number" @bind="_left" />
+<input type="number" step="any" aria-label="Second number" @bind="_right" />
+
+<button @onclick="Add">Add</button>
+<button @onclick="Subtract">Subtract</button>
+
+<p role="status">Result: @_result</p>
+
+@code {
+    private decimal _left;
+    private decimal _right;
+    private decimal _result;
+
+    private void Add() => _result = Core.Calculator.Add(_left, _right);
+
+    private void Subtract() => _result = Core.Calculator.Subtract(_left, _right);
+}

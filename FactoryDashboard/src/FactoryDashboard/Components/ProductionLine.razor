@@ -1,0 +1,13 @@
+<ol class="line" aria-label="Progress">
+    @for (var i = 0; i < Station.Line.Count; i++)
+    {
+        var station = Station.Line[i];
+        var state = i < Current ? "past" : i == Current ? "now" : "next";
+        <li class="@station.Kind @state" aria-current="@(i == Current ? "step" : null)">@station.Stage</li>
+    }
+</ol>
+
+@code {
+    [Parameter, EditorRequired] public required string Stage { get; set; }
+    int Current => Station.IndexOf(Stage);
+}

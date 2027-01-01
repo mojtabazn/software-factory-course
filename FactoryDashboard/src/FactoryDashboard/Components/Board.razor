@@ -1,0 +1,181 @@
+@implements IDisposable
+
+<PageTitle>@(Waiting > 0 ? $"({Waiting}) " : "")Software Factory: @Product.Name</PageTitle>
+
+@if (_message is not null)
+{
+    <div class="message" role="status">
+        <span>@_message</span>
+        <button class="quiet" @onclick="() => _message = null">Close</button>
+    </div>
+}
+@if (_confirming is { } job)
+{
+    <div class="message warn" role="alert">
+        <span>Two terminals on one job disturb each other. Is the terminal of "@job.Title" closed?</span>
+        <button @onclick="() => Run(job.Issue)">Yes, continue</button>
+        <button class="quiet" @onclick="() => _confirming = null">Cancel</button>
+    </div>
+}
+@if (Product.Issues.Problem is not null)
+{
+    <div class="message warn" role="alert">@Product.Issues.Problem</div>
+}
+
+<main>
+    <BoardColumn Title="Queue" Count="Queue.Count" Empty="No request waits. Write one with New request.">
+        @foreach (var (place, issue) in Queue.Index())
+        {
+            <QueueCard @key="issue.Number" Issue="issue" Place="place + 1" Before="Unfinished"
+                       Starting="IsStarting(issue.Number)" Started="Run" Choosing="issue => _choosing = issue" />
+        }
+    </BoardColumn>
+    <BoardColumn Title="In progress" Count="InProgress.Count" Empty="The line is quiet.">
+        @foreach (var job in InProgress)
+        {
+            <JobCard @key="job.Id" Job="job" Busy="Product.Merging.ContainsKey(job.Id)" Opened="Open" Continued="Continue" />
+        }
+    </BoardColumn>
+    <BoardColumn Title="Ready to merge" Count="Approved.Count" Empty="Approved work appears here.">
+        @foreach (var job in Approved)
+        {
+            <MergeCard @key="job.Id" Job="job" Busy="Product.Merging.ContainsKey(job.Id)" Opened="Open" Merged="Merge" />
+        }
+    </BoardColumn>
+    <BoardColumn Title="Needs you" Count="NeedsYou.Count" Empty="Nothing waits for you.">
+        @foreach (var job in NeedsYou)
+        {
+            <JobCard @key="job.Id" Job="job" Answered="IsAnswered(job)" Busy="Product.Merging.ContainsKey(job.Id)" Opened="Open" Continued="Continue" />
+        }
+    </BoardColumn>
+    <BoardColumn Title="Done" Count="Done.Count" Empty="Merged and rejected jobs appear here.">
+        @foreach (var job in Done.Take(LatestDone))
+        {
+            <JobCard @key="job.Id" Job="job" Opened="Open" />
+        }
+        @if (Done.Count > LatestDone)
+        {
+            <p class="empty">The older ones are in the list below.</p>
+        }
+    </BoardColumn>
+</main>
+<History Jobs="_jobs" Queue="Queue" Opened="Open" />
+
+@if (Writing)
+{
+    <NewRequest Closed="WritingClosed" Created="RequestCreated" />
+}
+@if (_choosing is not null)
+{
+    <ModelChoice @key="_choosing.Number" Issue="_choosing" Closed="() => _choosing = null" />
+}
+@if (_jobs.FirstOrDefault(job => job.Id == _openId) is { } open)
+{
+    <JobDetails @key="open.Id" Job="open" Answered="IsAnswered(open)" Closed="() => _openId = null" Done="Say" Accepted="Accept" />
+}
+
+@code {
+    [CascadingParameter] public required Product Product { get; set; }
+    const int LatestDone = 3;
+    static readonly TimeSpan StartPatience = TimeSpan.FromMinutes(1);
+
+    [Parameter] public bool Writing { get; set; }
+    [Parameter] public EventCallback WritingClosed { get; set; }
+
+    IReadOnlyList<Job> _jobs = [];
+    string? _openId;
+    string? _message;
+    Job? _confirming;
+    QueuedIssue? _choosing;
+    int _startedIssue;
+    DateTime _startedAt;
+
+    List<QueuedIssue> Queue => [.. Product.Issues.Queued.Where(issue => _jobs.All(job => job.Issue != issue.Number))];
+    List<Job> Approved => [.. _jobs.Where(Product.Jobs.IsApproved)];
+    List<Job> InProgress => [.. In(Column.InProgress).Except(Approved)];
+    List<Job> NeedsYou => In(Column.NeedsYou);
+    int Waiting => Approved.Count + NeedsYou.Count;
+    List<Job> Done => In(Column.Done);
+    Job? Unfinished => _jobs.FirstOrDefault(job => job.Column != Column.Done);
+
+    protected override void OnInitialized()
+    {
+        _jobs = Product.Jobs.All();
+        Product.Changed += Reload;
+        Product.Issues.Start();
+    }
+
+    void Reload() => InvokeAsync(() =>
+    {
+        _jobs = Product.Jobs.All();
+        StateHasChanged();
+    });
+
+    List<Job> In(Column column) => [.. _jobs.Where(job => job.Column == column)];
+
+    bool IsAnswered(Job job) => job.Stage == "needs-info"
+        && Product.Issues.Queued.Any(issue => issue.Number == job.Issue && issue.AnswerCount > job.CommentsRead);
+
+    void Open(Job job) => _openId = job.Id;
+
+    void Say(string message)
+    {
+        _openId = null;
+        _message = message;
+    }
+
+    Task Merge(Job job) => Merge(job, () => Product.Actions.Merge(job));
+
+    Task Accept(Job job) => Merge(job, () => Product.Issues.Accept(job));
+
+    async Task Merge(Job job, Func<Task<string?>> merge)
+    {
+        if (!Product.Merging.TryAdd(job.Id, true))
+            return;
+        Say($"Merging \"{job.Title}\". The checks run once more, so this takes a few minutes.");
+        StateHasChanged();
+
+        var problem = await merge();
+        Product.Merging.TryRemove(job.Id, out _);
+        _jobs = Product.Jobs.All();
+        _message = problem ?? await ResultOf(job);
+    }
+
+    async Task<string> ResultOf(Job job)
+    {
+        if (_jobs.FirstOrDefault(other => other.Id == job.Id)?.Stage != "merged")
+            return $"\"{job.Title}\" is not merged. Open its card to see why.";
+        return await Product.Actions.Pull() is { } problem
+            ? $"Merged, but git pull failed: {problem}"
+            : $"\"{job.Title}\" is merged, and the new code is on this computer.";
+    }
+
+    Task RequestCreated()
+    {
+        _message = "The request waits in the queue.";
+        return WritingClosed.InvokeAsync();
+    }
+
+    bool IsStarting(int issue) => issue == _startedIssue && DateTime.UtcNow - _startedAt < StartPatience;
+
+    /// <summary>An answered question is safe to continue. A job in progress can still have a terminal at work.</summary>
+    void Continue(Job job)
+    {
+        if (job.Column == Column.InProgress)
+            _confirming = job;
+        else
+            Run(job.Issue);
+    }
+
+    void Run(int issue)
+    {
+        _confirming = null;
+        (_startedIssue, _startedAt) = (issue, DateTime.UtcNow);
+        _message = Product.Actions.Run(issue) ?? $"The factory works on #{issue} in a new terminal window. Look there when it asks for permission.";
+    }
+
+    public void Dispose()
+    {
+        Product.Changed -= Reload;
+    }
+}

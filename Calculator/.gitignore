@@ -1,0 +1,12 @@
+# .NET output
+bin/
+obj/
+
+# personal files and secrets
+.vs/
+*.user
+.env
+
+# runtime of the factory
+/factory/jobs/
+/.worktrees/

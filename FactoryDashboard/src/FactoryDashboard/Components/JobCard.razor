@@ -1,0 +1,61 @@
+<article class="card @Job.Stage">
+    <h3><button class="title" @onclick="() => Opened.InvokeAsync(Job)">@Job.Title</button></h3>
+    @switch (Job.Column)
+    {
+        case Column.InProgress:
+            <ProductionLine Stage="@Job.Stage" />
+            <p class="activity">@Station.Line.FirstOrDefault(station => station.Stage == Job.Stage)?.Activity</p>
+            @if (Job.Stage == "review")
+            {
+                <ul class="reviewers">
+                    @foreach (var reviewer in Job.Reviewers.Keys)
+                    {
+                        var verdict = Product.Jobs.Verdict(Job, reviewer);
+                        <li class="@(verdict?.ToLowerInvariant() ?? "working")">@reviewer: @(verdict ?? "working")</li>
+                    }
+                </ul>
+            }
+            break;
+        case Column.NeedsYou:
+            <p class="activity">@Question</p>
+            break;
+        default:
+            <p class="result">@(Job.Stage == "merged" ? "Merged" : "Rejected")</p>
+            break;
+    }
+    <p class="facts">
+        #@Job.Issue
+        @if (Job.Round > 0)
+        {
+            <span>round @Job.Round of @Job.RoundLimit</span>
+        }
+        <Elapsed Job="Job" />
+    </p>
+    @if (Answered)
+    {
+        <button class="primary" @onclick="() => Continued.InvokeAsync(Job)">Continue</button>
+    }
+    else if (Job.Column == Column.NeedsYou && !Busy)
+    {
+        <button class="primary" @onclick="() => Opened.InvokeAsync(Job)">@(Job.Stage == "needs-info" ? "Read and answer" : "Read and decide")</button>
+    }
+    else if (Job.Column == Column.InProgress && !Busy)
+    {
+        <button class="link" @onclick="() => Continued.InvokeAsync(Job)">Terminal closed? Continue</button>
+    }
+</article>
+
+@code {
+    [CascadingParameter] public required Product Product { get; set; }
+    [Parameter, EditorRequired] public required Job Job { get; set; }
+    [Parameter] public bool Answered { get; set; }
+    /// <summary>The dashboard itself merges this job now.</summary>
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback<Job> Opened { get; set; }
+    [Parameter] public EventCallback<Job> Continued { get; set; }
+
+    string Question => Busy ? "Merging. The checks run once more."
+        : Answered ? "Answered."
+        : Job.Stage == "needs-info" ? "The factory has a question before it starts."
+        : "The factory stopped and needs your decision.";
+}

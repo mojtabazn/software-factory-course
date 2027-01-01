@@ -1,0 +1,44 @@
+<article class="card approved">
+    <h3><button class="title" @onclick="() => Opened.InvokeAsync(Job)">@Job.Title</button></h3>
+    <ul class="reviewers">
+        @foreach (var reviewer in Job.Reviewers.Keys)
+        {
+            <li class="@Product.Jobs.Verdict(Job, reviewer)?.ToLowerInvariant()">@reviewer: @Product.Jobs.Verdict(Job, reviewer)</li>
+        }
+    </ul>
+    @if (Busy)
+    {
+        <p class="activity">Merging. The checks run once more.</p>
+    }
+    else
+    {
+        <p class="activity">Approved. The last click is yours.</p>
+        <button class="primary" @onclick="() => Merged.InvokeAsync(Job)">Merge</button>
+    }
+    <p class="facts">
+        @if (Picture is { } picture)
+        {
+            <a href="@($"pictures/{Product.Key}/{Job.Id}/{picture.Name}?{picture.Written.Ticks}")" target="_blank" rel="noopener">See the page</a>
+        }
+        <IssueLink Url="@Product.Issues.RepositoryUrl" Issue="Job.Issue" />
+        @if (Product.Issues.RepositoryUrl is not null)
+        {
+            <a href="@($"{Product.Issues.RepositoryUrl}/pull/{Job.Pr}")" target="_blank" rel="noopener">Pull request #@Job.Pr</a>
+        }
+    </p>
+</article>
+
+@code {
+    [CascadingParameter] public required Product Product { get; set; }
+    [Parameter, EditorRequired] public required Job Job { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback<Job> Opened { get; set; }
+    [Parameter] public EventCallback<Job> Merged { get; set; }
+
+    /// <summary>The pictures that the builder makes of its work, the wide one first.</summary>
+    static readonly string[] PagePictures = ["page-wide.png", "page.png"];
+
+    JobFile? Picture => Product.Jobs.Files(Job)
+        .Where(file => PagePictures.Contains(file.Name))
+        .MinBy(file => Array.IndexOf(PagePictures, file.Name));
+}

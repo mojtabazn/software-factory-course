@@ -1,0 +1,110 @@
+<div class="shade" @onclick="Closed"></div>
+<aside role="dialog" aria-label="New request">
+    <div class="head">
+        <h2>New request for @Product.Name</h2>
+        <button class="quiet" @onclick="Closed">Close</button>
+    </div>
+
+    <form @onsubmit="Create">
+        <label for="prompt">What do you want?</label>
+        <textarea id="prompt" rows="10" dir="auto" @bind="_request.Prompt" @bind:event="oninput" disabled="@_busy"
+                  placeholder="Say it in your own words. The factory writes the spec, and it asks when something is unclear."></textarea>
+
+        <div class="drop">
+            <InputFile multiple accept="@RequestFile.Accepted" OnChange="Add" disabled="@_busy" aria-label="Add files" data-paste />
+            <strong>Add files</strong>
+            <span>or drop them here, or paste a picture. A design, a document, up to 10 MB each</span>
+        </div>
+        @if (_request.Files.Count > 0)
+        {
+            <ul class="files">
+                @foreach (var file in _request.Files)
+                {
+                    <li @key="file">
+                        <span>@file.Name</span>
+                        <span class="hint">@(file.IsText ? "goes into the request as text" : Size(file))</span>
+                        <button type="button" class="quiet" aria-label="@($"Remove {file.Name}")" disabled="@_busy" @onclick="() => _request.Files.Remove(file)">Remove</button>
+                    </li>
+                }
+            </ul>
+        }
+        @if (Product.Issues.RepositoryUrl is not null)
+        {
+            <p class="hint">Everybody who can see the repository on GitHub can see this text and these files.</p>
+        }
+
+        @if (_problem is not null)
+        {
+            <p class="problem" role="alert">@_problem</p>
+        }
+        <div class="buttons">
+            <button type="submit" class="primary" disabled="@(_busy || !_request.IsComplete)">Add to the queue</button>
+            @if (_busy)
+            {
+                <span role="status">Sending...</span>
+            }
+            else if (_request.IsComplete)
+            {
+                <span class="hint">Title: @_request.Title</span>
+            }
+            else if (_request.Files.Count > 0)
+            {
+                <span class="hint">Say what to do with the file.</span>
+            }
+        </div>
+    </form>
+</aside>
+
+@code {
+    const int MaxFiles = 20;
+
+    [CascadingParameter] public required Product Product { get; set; }
+    [Parameter] public EventCallback Closed { get; set; }
+    [Parameter] public EventCallback Created { get; set; }
+
+    readonly Request _request = new();
+    string? _problem;
+    bool _busy;
+
+    async Task Add(InputFileChangeEventArgs change)
+    {
+        _problem = null;
+        if (_request.Files.Count + change.FileCount > MaxFiles)
+        {
+            _problem = $"At most {MaxFiles} files.";
+            return;
+        }
+        foreach (var file in change.GetMultipleFiles(MaxFiles))
+        {
+            if (!RequestFile.IsAccepted(file.Name))
+                _problem = $"The agents cannot read {file.Name}. Use {RequestFile.Accepted.Replace(",", " ")}";
+            else if (file.Size > RequestFile.MaxSize)
+                _problem = $"{file.Name} is larger than 10 MB.";
+            else
+                _request.Files.Add(await Read(file));
+        }
+    }
+
+    async Task<RequestFile> Read(IBrowserFile file)
+    {
+        using var content = new MemoryStream();
+        await file.OpenReadStream(RequestFile.MaxSize).CopyToAsync(content);
+        return new RequestFile(RequestFile.SafeName(file.Name, _request.Files.Select(other => other.Name)), content.ToArray());
+    }
+
+    async Task Create()
+    {
+        _problem = _request.Problem;
+        if (_problem is not null)
+            return;
+        _busy = true;
+        _problem = await Product.Issues.Create(_request);
+        _busy = false;
+        if (_problem is null)
+            await Created.InvokeAsync();
+    }
+
+    static string Size(RequestFile file) => file.Content.Length < 1024 * 1024
+        ? $"{Math.Max(1, file.Content.Length / 1024)} KB"
+        : $"{file.Content.Length / 1024.0 / 1024:0.0} MB";
+}

@@ -1,0 +1,70 @@
+@page "/"
+@rendermode InteractiveServer
+
+<PageTitle>Calculator</PageTitle>
+
+<main class="calculator">
+    <section class="card">
+        <h1>Calculator</h1>
+
+        <div class="inputs">
+            <input type="number" step="any" aria-label="First number" @bind="_left" />
+            <input type="number" step="any" aria-label="Second number" @bind="_right" />
+        </div>
+
+        <div class="buttons">
+            <button @onclick="Add">Add</button>
+            <button @onclick="Subtract">Subtract</button>
+            <button @onclick="Divide">Divide</button>
+            <button @onclick="Multiply">Multiply</button>
+        </div>
+
+        <p role="status">Result: @_result</p>
+
+        @if (_message is not null)
+        {
+            <p role="alert">@_message</p>
+        }
+    </section>
+</main>
+
+@code {
+    private decimal _left;
+    private decimal _right;
+    private decimal _result;
+    private string? _message;
+
+    private void Add() => ShowResult(Core.Calculator.Add(_left, _right));
+
+    private void Subtract() => ShowResult(Core.Calculator.Subtract(_left, _right));
+
+    private void Divide()
+    {
+        try
+        {
+            ShowResult(Core.Calculator.Divide(_left, _right));
+        }
+        catch (DivideByZeroException)
+        {
+            _message = "Cannot divide by zero.";
+        }
+    }
+
+    private void Multiply()
+    {
+        try
+        {
+            ShowResult(Core.Calculator.Multiply(_left, _right));
+        }
+        catch (OverflowException)
+        {
+            _message = "The numbers are too large to multiply.";
+        }
+    }
+
+    private void ShowResult(decimal result)
+    {
+        _result = result;
+        _message = null;
+    }
+}

@@ -1,0 +1,98 @@
+<div class="shade" @onclick="Closed"></div>
+<aside role="dialog" aria-label="@Job.Title">
+    <div class="head">
+        <h2>@Job.Title</h2>
+        <button class="quiet" @onclick="Closed">Close</button>
+    </div>
+    <p class="facts">
+        <IssueLink Url="@Product.Issues.RepositoryUrl" Issue="Job.Issue" />
+        @if (Job.Pr is not null && Product.Issues.RepositoryUrl is not null)
+        {
+            <a href="@($"{Product.Issues.RepositoryUrl}/pull/{Job.Pr}")" target="_blank" rel="noopener">Pull request #@Job.Pr</a>
+        }
+        <span>@Job.Stage</span>
+        <Elapsed Job="Job" />
+    </p>
+
+    @if (Job.Column == Column.NeedsYou && !Answered)
+    {
+        <div class="answer">
+            <label for="reply">@(Job.Stage == "needs-info" ? "Your answer" : "Your decision for the builder")</label>
+            <textarea id="reply" rows="4" @bind="_reply" @bind:event="oninput" disabled="@_busy"></textarea>
+            <div class="buttons">
+                <button class="primary" disabled="@(!CanSend)" @onclick="Send">Send</button>
+                @if (Job.Stage == "needs-human" && Job.Pr is not null)
+                {
+                    <button disabled="@_busy" @onclick="() => Accepted.InvokeAsync(Job)">Accept and merge</button>
+                }
+                <button disabled="@(!CanSend)" @onclick="Reject">Reject this job</button>
+                @if (_busy)
+                {
+                    <span>Working...</span>
+                }
+            </div>
+            <p class="hint">Send and Reject use the text above. A rejection posts it as the reason.</p>
+            @if (_problem is not null)
+            {
+                <p class="problem" role="alert">@_problem</p>
+            }
+        </div>
+    }
+
+    @if (Files.Where(file => file.IsPicture).ToList() is { Count: > 0 } pictures)
+    {
+        <h3>Pictures</h3>
+        <div class="pictures">
+            @foreach (var picture in pictures)
+            {
+                var source = $"pictures/{Product.Key}/{Job.Id}/{picture.Name}?{picture.Written.Ticks}";
+                <a href="@source" target="_blank" @key="picture.Name">
+                    <img src="@source" alt="@picture.Name" loading="lazy" />
+                    <span>@picture.Name</span>
+                </a>
+            }
+        </div>
+    }
+
+    <h3>What they wrote</h3>
+    @foreach (var file in Files.Where(file => !file.IsPicture).Reverse())
+    {
+        <details @key="file.Name" open="@(file.Name == Important)">
+            <summary><code>@file.Name</code> <span>@Product.Jobs.ReadText(Job, file.Name)?.Split('\n')[0]</span></summary>
+            <pre dir="auto">@Product.Jobs.ReadText(Job, file.Name)</pre>
+        </details>
+    }
+</aside>
+
+@code {
+    [CascadingParameter] public required Product Product { get; set; }
+    [Parameter, EditorRequired] public required Job Job { get; set; }
+    [Parameter] public bool Answered { get; set; }
+    [Parameter] public EventCallback Closed { get; set; }
+    [Parameter] public EventCallback<string> Done { get; set; }
+
+    [Parameter] public EventCallback<Job> Accepted { get; set; }
+
+    string _reply = "";
+    string? _problem;
+    bool _busy;
+
+    IReadOnlyList<JobFile> Files => Product.Jobs.Files(Job);
+    bool CanSend => !_busy && !string.IsNullOrWhiteSpace(_reply);
+    string Important => Job.Stage switch { "needs-info" => "intake.md", "needs-human" => "decision.md", _ => "" };
+
+    Task Send() => Job.Stage == "needs-info"
+        ? Do(() => Product.Issues.Answer(Job, _reply), "Your answer is sent. Press Continue on the card.")
+        : Do(() => Product.Actions.Feedback(Job, _reply), "The builder gets your decision. Press Continue on the card.");
+
+    Task Reject() => Do(() => Product.Actions.Reject(Job, _reply), "The job is rejected.");
+
+    async Task Do(Func<Task<string?>> action, string success)
+    {
+        _busy = true;
+        _problem = await action();
+        _busy = false;
+        if (_problem is null)
+            await Done.InvokeAsync(success);
+    }
+}

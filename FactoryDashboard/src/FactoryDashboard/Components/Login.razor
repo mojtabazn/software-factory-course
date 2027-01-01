@@ -1,0 +1,44 @@
+@page "/login"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@inject IOptions<LoginOptions> Options
+@inject NavigationManager Navigation
+
+<PageTitle>Sign in: Software Factory</PageTitle>
+
+<div class="login">
+    <form method="post" class="card" @formname="login" @onsubmit="SignIn">
+        <AntiforgeryToken />
+        <h1>Software Factory</h1>
+        <label for="user">User</label>
+        <input id="user" name="User" value="@User" autocomplete="username" autofocus="@(!_refused)" />
+        <label for="password">Password</label>
+        <input id="password" name="Password" type="password" autocomplete="current-password" autofocus="@_refused" />
+        @if (_refused)
+        {
+            <p class="problem" role="alert">This user or password is not right.</p>
+        }
+        <div class="buttons">
+            <button type="submit" class="primary">Sign in</button>
+        </div>
+    </form>
+</div>
+
+@code {
+    [CascadingParameter] public required HttpContext Context { get; set; }
+    [SupplyParameterFromForm] public string? User { get; set; }
+    [SupplyParameterFromForm] public string? Password { get; set; }
+
+    bool _refused;
+
+    async Task SignIn()
+    {
+        _refused = !Options.Value.Accepts(User, Password);
+        if (_refused)
+            return;
+
+        var identity = new ClaimsIdentity([new(ClaimTypes.Name, Options.Value.User)], CookieAuthenticationDefaults.AuthenticationScheme);
+        await Context.SignInAsync(new ClaimsPrincipal(identity));
+        Navigation.NavigateTo("/");
+    }
+}

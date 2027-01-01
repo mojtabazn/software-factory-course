@@ -1,0 +1,35 @@
+<article class="card queue">
+    <h3>@Issue.Title</h3>
+    <p class="facts"><IssueLink Url="@Product.Issues.RepositoryUrl" Issue="Issue.Number" /> @State</p>
+    <button class="primary" disabled="@(!CanRun)" @onclick="() => Started.InvokeAsync(Issue.Number)">Run</button>
+    @if (Product.Models.Known.Count > 0)
+    {
+        <button class="link" disabled="@Starting" @onclick="() => Choosing.InvokeAsync(Issue)">@Models</button>
+    }
+</article>
+
+@code {
+    [CascadingParameter] public required Product Product { get; set; }
+    [Parameter, EditorRequired] public required QueuedIssue Issue { get; set; }
+    /// <summary>Counts from one.</summary>
+    [Parameter] public int Place { get; set; }
+    [Parameter] public bool Starting { get; set; }
+    /// <summary>The job that has to finish first, or null.</summary>
+    [Parameter] public Job? Before { get; set; }
+    [Parameter] public EventCallback<int> Started { get; set; }
+    [Parameter] public EventCallback<QueuedIssue> Choosing { get; set; }
+
+    bool CanRun => Place == 1 && Before is null && !Starting;
+
+    string Models => Product.Models.ChoicesFor(Issue.Number) is { Count: > 0 } choices
+        ? string.Join(", ", choices.Select(choice => $"{choice.Key}: {choice.Value}"))
+        : "Choose models";
+
+    string State => this switch
+    {
+        { Place: > 1 } => $"Number {Place} in line",
+        { Before: { } job } => $"Next, after \"{job.Title}\"",
+        { Starting: true } => "Starting in its terminal",
+        _ => "Next",
+    };
+}

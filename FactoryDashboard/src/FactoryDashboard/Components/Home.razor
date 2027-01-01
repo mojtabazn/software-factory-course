@@ -1,0 +1,95 @@
+@page "/"
+@page "/{Key}"
+@inject Products Products
+@inject NavigationManager Navigation
+
+<header>
+    <div>
+        <h1>Software Factory</h1>
+        @if (Current is not null)
+        {
+            <p class="live">
+                <span class="dot"></span>Live: @Current.Name
+                <button class="icon @(_refreshing ? "turning" : null)" title="Refresh" aria-label="Refresh" disabled="@_refreshing" @onclick="Refresh">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7" /></svg>
+                </button>
+                @if (_refreshed is { } time)
+                {
+                    <span role="status">@time.ToString("HH:mm:ss")</span>
+                }
+            </p>
+        }
+    </div>
+    <nav>
+        @if (Current is not null)
+        {
+            <label class="product">Product
+                <select value="@Current.Key" @onchange="Choose">
+                    @foreach (var product in Products.All)
+                    {
+                        <option value="@product.Key">@product.Name</option>
+                    }
+                </select>
+            </label>
+        }
+        <button @onclick="() => _listing = true">Products</button>
+        @if (Current is not null)
+        {
+            <button class="primary" @onclick="() => _writing = true">New request</button>
+        }
+        <button @onclick="SignOut">Sign out</button>
+    </nav>
+</header>
+
+@if (Current is { } current)
+{
+    <CascadingValue @key="current" Value="current" IsFixed="true">
+        <Board Writing="_writing" WritingClosed="() => _writing = false" />
+    </CascadingValue>
+}
+else
+{
+    <PageTitle>Software Factory</PageTitle>
+    <p class="empty start">No product yet. Press Products and add the folder of a product that has the factory.</p>
+}
+@if (_listing)
+{
+    <ProductList Closed="() => _listing = false" Added="Open" Removed="StateHasChanged" />
+}
+
+@code {
+    [Parameter] public string? Key { get; set; }
+
+    static readonly TimeSpan OneTurn = TimeSpan.FromMilliseconds(600);
+
+    bool _writing;
+    bool _listing;
+    bool _refreshing;
+    DateTime? _refreshed;
+
+    Product? Current => Products.Find(Key) ?? Products.Last;
+
+    protected override void OnParametersSet()
+    {
+        if (Products.Find(Key) is { } product)
+            Products.Remember(product);
+    }
+
+    void Choose(ChangeEventArgs change) => Open($"{change.Value}");
+
+    async Task Refresh()
+    {
+        _refreshing = true;
+        await Task.WhenAll(Current!.Refresh(), Task.Delay(OneTurn)); // Without a full turn nobody sees that it worked.
+        _refreshing = false;
+        _refreshed = DateTime.Now;
+    }
+
+    void SignOut() => Navigation.NavigateTo("/logout", forceLoad: true);
+
+    void Open(string key)
+    {
+        _listing = false;
+        Navigation.NavigateTo($"/{Uri.EscapeDataString(key)}");
+    }
+}

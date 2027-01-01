@@ -1,0 +1,64 @@
+<div class="shade" @onclick="Closed"></div>
+<aside role="dialog" aria-label="Models">
+    <div class="head">
+        <h2>Models for "@Issue.Title"</h2>
+        <button class="quiet" @onclick="Closed">Close</button>
+    </div>
+    <p class="hint">Choose who does the work, for this request only. The defaults are in <code>.claude/agents</code> and <code>factory/config.json</code>.</p>
+
+    <form @onsubmit="Save">
+        <div class="models">
+            @foreach (var agent in _agents)
+            {
+                <label for="@agent.Name">@agent.Name <span>@agent.Task</span></label>
+                <select id="@agent.Name" class="@(ModelOf(agent) == "" ? null : "chosen")" value="@ModelOf(agent)" @onchange="change => Choose(agent, change)">
+                    <option value="">Default (@agent.DefaultModel)</option>
+                    @foreach (var model in Product.Models.Known)
+                    {
+                        <option value="@model">@model</option>
+                    }
+                </select>
+            }
+        </div>
+        <p class="hint">A model of another company needs its own key, sends the code of this product to that company, and is paid there.
+            reviewer-ui and reviewer-ux look at pictures, so give them a model that can see.</p>
+        @if (_problem is not null)
+        {
+            <p class="problem" role="alert">@_problem</p>
+        }
+        <div class="buttons">
+            <button type="submit" class="primary" disabled="@_saving">@(_saving ? "Saving" : "Save")</button>
+            <button type="button" disabled="@_saving" @onclick="_models.Clear">All defaults</button>
+        </div>
+    </form>
+</aside>
+
+@code {
+    [CascadingParameter] public required Product Product { get; set; }
+    [Parameter, EditorRequired] public required QueuedIssue Issue { get; set; }
+    [Parameter] public EventCallback Closed { get; set; }
+
+    IReadOnlyList<Agent> _agents = [];
+    Dictionary<string, string> _models = [];
+    string? _problem;
+    bool _saving;
+
+    protected override void OnInitialized()
+    {
+        _agents = Product.Models.Agents;
+        _models = new(Product.Models.ChoicesFor(Issue.Number));
+    }
+
+    string ModelOf(Agent agent) => _models.GetValueOrDefault(agent.Name, "");
+
+    void Choose(Agent agent, ChangeEventArgs change) => _models[agent.Name] = $"{change.Value}";
+
+    async Task Save()
+    {
+        _saving = true;
+        _problem = await Product.Models.Choose(Issue.Number, _agents.ToDictionary(agent => agent.Name, ModelOf));
+        _saving = false;
+        if (_problem is null)
+            await Closed.InvokeAsync();
+    }
+}

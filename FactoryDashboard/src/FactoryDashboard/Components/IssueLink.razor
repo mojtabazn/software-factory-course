@@ -1,0 +1,13 @@
+@if (Url is not null)
+{
+    <a href="@($"{Url}/issues/{Issue}")" target="_blank" rel="noopener">#@Issue</a>
+}
+else
+{
+    <span>#@Issue</span>
+}
+
+@code {
+    [Parameter] public string? Url { get; set; }
+    [Parameter, EditorRequired] public int Issue { get; set; }
+}

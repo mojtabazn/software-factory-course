@@ -1,0 +1,25 @@
+name: Requirement
+description: One small behaviour for the factory
+body:
+  - type: textarea
+    id: behaviour
+    attributes:
+      label: What should be possible?
+      description: Who wants to do what, and why.
+    validations:
+      required: true
+  - type: textarea
+    id: rules
+    attributes:
+      label: Rules and special cases
+  - type: textarea
+    id: done
+    attributes:
+      label: How do we see that it works?
+      description: Examples with real values.
+    validations:
+      required: true
+  - type: textarea
+    id: out
+    attributes:
+      label: Out of scope
