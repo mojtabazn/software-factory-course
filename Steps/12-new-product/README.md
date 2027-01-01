@@ -8,7 +8,7 @@
 
 In the `Calculator` folder, when the work of step 11 is merged:
 
-```powershell
+```bash
 git switch main
 git pull
 
@@ -30,25 +30,25 @@ The calculator keeps its own copy of the factory and goes on working. That is ho
 | File | What it does |
 |------|--------------|
 | `README.md` | what the factory is and how to install it |
-| `install/install.ps1` | copies the factory into another repository. It never overwrites a factory that is there |
+| `install/install.sh` | copies the factory into another repository. It never overwrites a factory that is there |
 | `install/CLAUDE.template.md` | empty form for the rules of the new product |
-| `install/neutral.ps1` | searches the factory for product words |
+| `install/neutral.sh` | searches the factory for product words |
 
 ## 3. Commit, then check
 
-`install.ps1` copies only files that Git knows, so commit first:
+`install.sh` copies only files that Git knows, so commit first:
 
-```powershell
+```bash
 git add -A
 git commit -m "The factory in its own folder"
-pwsh install/neutral.ps1 calculator
+bash install/neutral.sh calculator
 ```
 
 It says `NEUTRAL`. One hit would mean we built a calculator robot.
 
 Do you want it on GitHub too?
 
-```powershell
+```bash
 gh repo create SoftwareFactory --public --source . --push
 ```
 
@@ -56,10 +56,10 @@ This repository needs no labels and no lock. There is no product here to build o
 
 ## 4. Install
 
-```powershell
+```bash
 mkdir ../MyProduct
 git -C ../MyProduct init -b main
-pwsh install/install.ps1 ../MyProduct
+bash install/install.sh ../MyProduct
 ```
 
 ## 5. What you change for each product
@@ -69,7 +69,7 @@ You change these files **in the product**, never in `SoftwareFactory`:
 | File | Change |
 |------|--------|
 | `CLAUDE.md` | always |
-| `factory/checks.ps1` | when it is not .NET |
+| `factory/checks.sh` | when it is not .NET |
 | `.github/workflows/ci.yml` | when it is not .NET |
 | `factory/config.json` | when you want other reviewers or models |
 | the agents, `gate.cs`, `route.cs`, `look.cs`, `job.cs`, `SKILL.md` | **never** |
