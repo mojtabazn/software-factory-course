@@ -67,7 +67,7 @@ public sealed class Products : IDisposable
         product.Dispose();
     }
 
-    Product Open(string folder) => new(folder, _options.PermissionMode, _logs);
+    Product Open(string folder) => new(folder, _logs);
 
     void Save(List<Product> all, string? last)
     {

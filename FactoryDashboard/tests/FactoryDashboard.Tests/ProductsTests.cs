@@ -70,7 +70,7 @@ public sealed class ProductsTests : IDisposable
         Directory.CreateDirectory(Path.Combine(folder, "factory"));
         File.WriteAllText(Path.Combine(folder, "factory", "job.cs"), "");
         if (rules is not null)
-            File.WriteAllText(Path.Combine(folder, "CLAUDE.md"), rules);
+            File.WriteAllText(Path.Combine(folder, "AGENTS.md"), rules);
         return folder;
     }
 
